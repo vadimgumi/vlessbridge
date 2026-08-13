@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:label="VlessBridge"
+        android:allowBackup="false"
+        android:icon="@android:drawable/ic_menu_send">
+
+        <!--
+            Принимает простую команду от Termux (обычный плоский extra "guid")
+            и пересобирает её в настоящий вложенный Bundle, который ожидает
+            Tasker/Locale-плагин внутри V2RayTun.
+        -->
+        <receiver
+            android:name=".SwitchReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.vlessbridge.SWITCH" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>
