@@ -2,7 +2,6 @@ package com.vlessbridge;
 
 import android.accessibilityservice.AccessibilityService;
 import android.content.SharedPreferences;
-import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
@@ -10,8 +9,7 @@ import java.util.List;
 
 public class SwitchAccessibilityService extends AccessibilityService {
 
-    private static final String TAG = "VlessBridge";
-    private static final long MAX_TARGET_AGE_MS = 60_000; // не пытаемся выполнить старую команду
+    private static final long MAX_TARGET_AGE_MS = 60_000;
     private static final int MAX_TAB_SWITCH_ATTEMPTS = 3;
 
     private String lastHandledTarget = null;
@@ -25,22 +23,24 @@ public class SwitchAccessibilityService extends AccessibilityService {
         long ts = prefs.getLong(SwitchReceiver.KEY_TIMESTAMP, 0);
 
         if (target == null) {
-            return; // нет активной команды
+            return;
         }
         if (System.currentTimeMillis() - ts > MAX_TARGET_AGE_MS) {
-            return; // команда протухла, не выполняем
+            return;
         }
         if (target.equals(lastHandledTarget)) {
-            return; // эту команду уже выполнили
+            return;
         }
 
         if (!target.equals(currentTarget)) {
             currentTarget = target;
             tabSwitchAttempts = 0;
+            SwitchReceiver.debugLog("AccessibilityService: новая цель '" + target + "'");
         }
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
+            SwitchReceiver.debugLog("AccessibilityService: root == null, пропускаю событие");
             return;
         }
 
@@ -49,18 +49,17 @@ public class SwitchAccessibilityService extends AccessibilityService {
             AccessibilityNodeInfo clickable = findClickableAncestor(found);
             if (clickable != null) {
                 boolean ok = clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                Log.i(TAG, "Клик по '" + target + "': " + ok);
+                SwitchReceiver.debugLog("Клик по '" + target + "': " + ok);
                 if (ok) {
                     lastHandledTarget = target;
                     prefs.edit().remove(SwitchReceiver.KEY_TARGET).apply();
                 }
             } else {
-                Log.w(TAG, "Нашёл текст '" + target + "', но нет кликабельного родителя");
+                SwitchReceiver.debugLog("Нашёл текст '" + target + "', но нет кликабельного родителя");
             }
             return;
         }
 
-        // Не нашли — возможно, мы не на вкладке "Конфигурации". Пробуем переключиться.
         if (tabSwitchAttempts < MAX_TAB_SWITCH_ATTEMPTS) {
             AccessibilityNodeInfo tab = findNodeByText(root, "Конфигурации");
             if (tab != null) {
@@ -68,9 +67,11 @@ public class SwitchAccessibilityService extends AccessibilityService {
                 if (clickableTab != null) {
                     tabSwitchAttempts++;
                     boolean ok = clickableTab.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                    Log.i(TAG, "Переключаюсь на вкладку Конфигурации, попытка "
+                    SwitchReceiver.debugLog("Переключаюсь на вкладку Конфигурации, попытка "
                             + tabSwitchAttempts + ": " + ok);
                 }
+            } else {
+                SwitchReceiver.debugLog("Не нашёл ни цель, ни вкладку 'Конфигурации' на экране");
             }
         }
     }
@@ -109,12 +110,12 @@ public class SwitchAccessibilityService extends AccessibilityService {
 
     @Override
     public void onInterrupt() {
-        Log.w(TAG, "AccessibilityService прерван системой");
+        SwitchReceiver.debugLog("AccessibilityService прерван системой");
     }
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
-        Log.i(TAG, "VlessBridge AccessibilityService подключен");
+        SwitchReceiver.debugLog("AccessibilityService подключен и активен");
     }
 }
