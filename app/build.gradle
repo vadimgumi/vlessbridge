@@ -8,8 +8,8 @@ android {
 
     defaultConfig {
         applicationId "com.vlessbridge"
-        minSdk 21
-        targetSdk 28
+        minSdk 19
+        targetSdk 19
         versionCode 1
         versionName "1.0"
     }
