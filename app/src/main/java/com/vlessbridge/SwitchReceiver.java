@@ -20,12 +20,16 @@ public class SwitchReceiver extends BroadcastReceiver {
 
     private static final String V2RAYTUN_PACKAGE = "com.v2raytun.android";
     private static final String V2RAYTUN_MAIN_ACTIVITY = "com.v2raytun.android.ui.activity.MainActivity";
-    private static final String DEBUG_LOG_PATH = "/sdcard/vlessbridge_debug.log";
+    private static final String DEBUG_LOG_NAME = "vlessbridge_debug.log";
 
-    static void debugLog(String msg) {
+    // Папка приложения на карте памяти — доступна без единого разрешения,
+    // путь на устройстве: /sdcard/Android/data/com.vlessbridge/files/
+    static void debugLog(Context context, String msg) {
         try {
+            File dir = context.getExternalFilesDir(null);
+            if (dir == null) return;
             String ts = new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date());
-            FileWriter fw = new FileWriter(new File(DEBUG_LOG_PATH), true);
+            FileWriter fw = new FileWriter(new File(dir, DEBUG_LOG_NAME), true);
             fw.write("[" + ts + "] " + msg + "\n");
             fw.close();
         } catch (IOException ignored) {
@@ -34,15 +38,15 @@ public class SwitchReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        debugLog("onReceive вызван");
+        debugLog(context, "onReceive вызван");
         String remark = intent.getStringExtra("guid");
 
         if (remark == null || remark.trim().isEmpty()) {
-            debugLog("ОШИБКА: guid не передан");
+            debugLog(context, "ОШИБКА: guid не передан");
             return;
         }
 
-        debugLog("Цель переключения: " + remark);
+        debugLog(context, "Цель переключения: " + remark);
 
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         prefs.edit()
@@ -55,9 +59,9 @@ public class SwitchReceiver extends BroadcastReceiver {
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             context.startActivity(launch);
-            debugLog("V2RayTun запущен успешно, жду AccessibilityService");
+            debugLog(context, "V2RayTun запущен успешно, жду AccessibilityService");
         } catch (Exception e) {
-            debugLog("ОШИБКА запуска V2RayTun: " + e.getMessage());
+            debugLog(context, "ОШИБКА запуска V2RayTun: " + e.getMessage());
         }
     }
 }

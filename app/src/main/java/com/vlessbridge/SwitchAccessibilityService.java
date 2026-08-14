@@ -35,12 +35,12 @@ public class SwitchAccessibilityService extends AccessibilityService {
         if (!target.equals(currentTarget)) {
             currentTarget = target;
             tabSwitchAttempts = 0;
-            SwitchReceiver.debugLog("AccessibilityService: новая цель '" + target + "'");
+            SwitchReceiver.debugLog(this, "AccessibilityService: новая цель '" + target + "'");
         }
 
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) {
-            SwitchReceiver.debugLog("AccessibilityService: root == null, пропускаю событие");
+            SwitchReceiver.debugLog(this, "AccessibilityService: root == null, пропускаю событие");
             return;
         }
 
@@ -49,13 +49,13 @@ public class SwitchAccessibilityService extends AccessibilityService {
             AccessibilityNodeInfo clickable = findClickableAncestor(found);
             if (clickable != null) {
                 boolean ok = clickable.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                SwitchReceiver.debugLog("Клик по '" + target + "': " + ok);
+                SwitchReceiver.debugLog(this, "Клик по '" + target + "': " + ok);
                 if (ok) {
                     lastHandledTarget = target;
                     prefs.edit().remove(SwitchReceiver.KEY_TARGET).apply();
                 }
             } else {
-                SwitchReceiver.debugLog("Нашёл текст '" + target + "', но нет кликабельного родителя");
+                SwitchReceiver.debugLog(this, "Нашёл текст '" + target + "', но нет кликабельного родителя");
             }
             return;
         }
@@ -67,11 +67,11 @@ public class SwitchAccessibilityService extends AccessibilityService {
                 if (clickableTab != null) {
                     tabSwitchAttempts++;
                     boolean ok = clickableTab.performAction(AccessibilityNodeInfo.ACTION_CLICK);
-                    SwitchReceiver.debugLog("Переключаюсь на вкладку Конфигурации, попытка "
+                    SwitchReceiver.debugLog(this, "Переключаюсь на вкладку Конфигурации, попытка "
                             + tabSwitchAttempts + ": " + ok);
                 }
             } else {
-                SwitchReceiver.debugLog("Не нашёл ни цель, ни вкладку 'Конфигурации' на экране");
+                SwitchReceiver.debugLog(this, "Не нашёл ни цель, ни вкладку 'Конфигурации' на экране");
             }
         }
     }
@@ -110,12 +110,12 @@ public class SwitchAccessibilityService extends AccessibilityService {
 
     @Override
     public void onInterrupt() {
-        SwitchReceiver.debugLog("AccessibilityService прерван системой");
+        SwitchReceiver.debugLog(this, "AccessibilityService прерван системой");
     }
 
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
-        SwitchReceiver.debugLog("AccessibilityService подключен и активен");
+        SwitchReceiver.debugLog(this, "AccessibilityService подключен и активен");
     }
 }
