@@ -7,7 +7,7 @@
         android:icon="@android:drawable/ic_menu_send">
 
         <!--
-            Принимает команду от Termux (--es guid "текст сервера"),
+            Принимает команду от Termux (передаёт текст сервера как guid),
             сохраняет её и открывает V2RayTun. Дальше работу продолжает
             AccessibilityService ниже.
         -->
