@@ -3,56 +3,44 @@ package com.vlessbridge;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Bundle;
+import android.content.SharedPreferences;
 import android.util.Log;
-import android.widget.Toast;
 
 public class SwitchReceiver extends BroadcastReceiver {
 
     private static final String TAG = "VlessBridge";
+    static final String PREFS = "vlessbridge_prefs";
+    static final String KEY_TARGET = "target_remark";
+    static final String KEY_TIMESTAMP = "target_timestamp";
 
-    // Пакет и класс TaskerReceiver внутри V2RayTun — найдены декомпиляцией
-    private static final String TARGET_PACKAGE = "com.v2raytun.android";
-    private static final String TARGET_RECEIVER = "com.v2raytun.android.receiver.TaskerReceiver";
-    private static final String TARGET_ACTION = "com.twofortyfouram.locale.intent.action.FIRE_SETTING";
-    private static final String BUNDLE_EXTRA = "com.twofortyfouram.locale.intent.extra.BUNDLE";
+    private static final String V2RAYTUN_PACKAGE = "com.v2raytun.android";
+    private static final String V2RAYTUN_MAIN_ACTIVITY = "com.v2raytun.android.ui.activity.MainActivity";
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        String guid = intent.getStringExtra("guid");
+        String remark = intent.getStringExtra("guid");
 
-        if (guid == null || guid.trim().isEmpty()) {
-            Log.e(TAG, "Не передан guid, ничего не делаю");
-            toast(context, "VlessBridge: guid не передан");
+        if (remark == null || remark.trim().isEmpty()) {
+            Log.e(TAG, "Не передан текст сервера (guid), ничего не делаю");
             return;
         }
 
-        Log.i(TAG, "Переключаю V2RayTun на GUID: " + guid);
+        Log.i(TAG, "Цель переключения: " + remark);
 
-        Bundle innerBundle = new Bundle();
-        innerBundle.putBoolean("tasker_extra_bundle_switch", true);
-        innerBundle.putString("tasker_extra_bundle_guid", guid);
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        prefs.edit()
+                .putString(KEY_TARGET, remark)
+                .putLong(KEY_TIMESTAMP, System.currentTimeMillis())
+                .apply();
 
-        Intent target = new Intent(TARGET_ACTION);
-        target.setClassName(TARGET_PACKAGE, TARGET_RECEIVER);
-        target.putExtra(BUNDLE_EXTRA, innerBundle);
-
+        Intent launch = new Intent();
+        launch.setClassName(V2RAYTUN_PACKAGE, V2RAYTUN_MAIN_ACTIVITY);
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
-            context.sendBroadcast(target);
-            Log.i(TAG, "Broadcast отправлен успешно");
-            toast(context, "VlessBridge: переключено на " + guid.substring(0, Math.min(8, guid.length())));
+            context.startActivity(launch);
+            Log.i(TAG, "V2RayTun запущен, жду AccessibilityService");
         } catch (Exception e) {
-            Log.e(TAG, "Ошибка отправки broadcast: " + e.getMessage(), e);
-            toast(context, "VlessBridge: ошибка — " + e.getMessage());
-        }
-    }
-
-    private void toast(Context context, String msg) {
-        try {
-            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show();
-        } catch (Exception ignored) {
-            // Toast может не сработать из фонового broadcast-контекста на некоторых
-            // версиях Android — это не критично, для отладки есть logcat.
+            Log.e(TAG, "Не смог запустить V2RayTun: " + e.getMessage(), e);
         }
     }
 }

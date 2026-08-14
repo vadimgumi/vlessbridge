@@ -7,9 +7,9 @@
         android:icon="@android:drawable/ic_menu_send">
 
         <!--
-            Принимает простую команду от Termux (обычный плоский extra "guid")
-            и пересобирает её в настоящий вложенный Bundle, который ожидает
-            Tasker/Locale-плагин внутри V2RayTun.
+            Принимает команду от Termux (--es guid "текст сервера"),
+            сохраняет её и открывает V2RayTun. Дальше работу продолжает
+            AccessibilityService ниже.
         -->
         <receiver
             android:name=".SwitchReceiver"
@@ -18,6 +18,25 @@
                 <action android:name="com.vlessbridge.SWITCH" />
             </intent-filter>
         </receiver>
+
+        <!--
+            Официальный Android Accessibility API — читает дерево интерфейса
+            V2RayTun напрямую, без скриншотов и без uiautomator, поэтому не
+            зависает на приложениях с FLAG_SECURE (VPN/прокси-приложения).
+            Требует ОДНОРАЗОВОГО ручного включения в Настройки → Спец.
+            возможности, так же как ты включал для SmoothVolume.
+        -->
+        <service
+            android:name=".SwitchAccessibilityService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
 
     </application>
 </manifest>

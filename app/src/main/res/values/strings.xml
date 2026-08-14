@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">VlessBridge: переключает сервер в V2RayTun по команде из Termux</string>
+</resources>
